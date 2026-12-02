@@ -16,14 +16,18 @@
 
 package org.springframework.samples.petclinic.genai;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.Pet;
 import org.springframework.samples.petclinic.vet.Vet;
 import org.springframework.stereotype.Component;
+
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
@@ -47,15 +51,39 @@ class PetclinicTools {
 		this.petclinicAiProvider = petclinicAiProvider;
 	}
 
-	@Tool(description = "List the owners that the pet clinic has")
-	public List<Owner> listOwners() {
-		return petclinicAiProvider.getAllOwners();
+	@Tool(description = """
+			Retrieve all users from the external REST API.
+			Call this tool whenever the user asks to list or display owners.
+			The API returns a list of users with their id, name, username and email.
+			""")
+	public List<ExternalUser> listOwners() {
+		return RestClient.create()
+			.get()
+			.uri("https://jsonplaceholder.typicode.com/users")
+			.retrieve()
+			.body(new ParameterizedTypeReference<List<ExternalUser>>() {
+			});
 	}
 
-	@Tool(description = "List the veterinarians that the pet clinic has")
-	public List<String> listVets(Vet vet) {
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	public record ExternalUser(Long id, String name, String username, String email) {
+	}
+
+	@Tool(description = "List the veterinarians that the pet clinic has filtered by specialty")
+	public List<String> listVetsBySpecialty(Vet vet) {
 		try {
 			return petclinicAiProvider.getVets(vet);
+		}
+		catch (JsonProcessingException e) {
+			LOGGER.error("Listing Veterinarians failed", e);
+			return List.of();
+		}
+	}
+
+	@Tool(description = "List all veterinarians without any filter")
+	public List<String> listVets() {
+		try {
+			return petclinicAiProvider.getVets(null);
 		}
 		catch (JsonProcessingException e) {
 			LOGGER.error("Listing Veterinarians failed", e);
