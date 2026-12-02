@@ -1,4 +1,4 @@
-export LANGFUSE_PUBLIC_KEY="sk-lf-44a33ad1-e3b5-4513-be02-569eb2e82bb2"
+export LANGFUSE_PUBLIC_KEY="pk-lf-bc6148ab-24d1-4cbc-b0a6-e6fc6b7ae03f"
 export LANGFUSE_SECRET_KEY="sk-lf-44a33ad1-e3b5-4513-be02-569eb2e82bb2"
 
 export LANGFUSE_AUTH=$(printf '%s:%s' \

@@ -16,18 +16,14 @@
 
 package org.springframework.samples.petclinic.genai;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.samples.petclinic.owner.Owner;
 import org.springframework.samples.petclinic.owner.Pet;
 import org.springframework.samples.petclinic.vet.Vet;
 import org.springframework.stereotype.Component;
-
-import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
@@ -39,6 +35,7 @@ import java.util.List;
  *
  * @author Oded Shopen
  * @author Antoine Rey
+ * @author Farah Zaidi
  */
 @Component
 class PetclinicTools {
@@ -52,21 +49,11 @@ class PetclinicTools {
 	}
 
 	@Tool(description = """
-			Retrieve all users from the external REST API.
-			Call this tool whenever the user asks to list or display owners.
-			The API returns a list of users with their id, name, username and email.
+			Retrieve all pet owners from the PetClinic database including their names, addresses, city, telephone and pets.
+			Call this tool whenever the user asks to list or display owners or pet clinic owners.
 			""")
-	public List<ExternalUser> listOwners() {
-		return RestClient.create()
-			.get()
-			.uri("https://jsonplaceholder.typicode.com/users")
-			.retrieve()
-			.body(new ParameterizedTypeReference<List<ExternalUser>>() {
-			});
-	}
-
-	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record ExternalUser(Long id, String name, String username, String email) {
+	public List<Owner> listOwners() {
+		return petclinicAiProvider.getAllOwners();
 	}
 
 	@Tool(description = "List the veterinarians that the pet clinic has filtered by specialty")

@@ -54,6 +54,11 @@
             <span th:text="#{vets}">Veterinarians</span>
           </li>
 
+          <li th:replace="~{::menuItem ('/owners/list.html','ownersList','all owners','users',#{owners})}">
+            <span class="fa fa-users" aria-hidden="true"></span>
+            <span th:text="#{owners}">Owners</span>
+          </li>
+
           <li
             th:replace="~{::menuItem ('/oups','error','trigger a RuntimeException to see how it is handled','exclamation-triangle',#{error})}">
             <span class="fa exclamation-triangle" aria-hidden="true"></span>
